@@ -205,5 +205,5 @@ registry.register(MyCustomMetric(threshold=0.8))
 
 This metric specification follows patterns defined in:
 
-- `ai-qa-core-framework/01_fundamentals/kpi_governance.md` — KPI definition and threshold governance
-- `ai-qa-core-framework/01_fundamentals/data_contracts.md` — Result data contract patterns
+- [`ai-qa-core-framework/01_fundamentals/kpi_governance.md`](https://github.com/crisemy/ai-qa-core-framework/blob/main/01_fundamentals/kpi_governance.md) — KPI definition and threshold governance
+- [`ai-qa-core-framework/01_fundamentals/data_contracts.md`](https://github.com/crisemy/ai-qa-core-framework/blob/main/01_fundamentals/data_contracts.md) — Result data contract patterns

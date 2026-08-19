@@ -2,7 +2,7 @@
 
 Follow this checklist when a critical KPI violation (severity >= 4) is detected post-deployment.
 
-Reference: `ai-qa-core-framework/02_operations/rollback_procedure.md`
+Reference: [`ai-qa-core-framework/02_operations/rollback_procedure.md`](https://github.com/crisemy/ai-qa-core-framework/blob/main/02_operations/rollback_procedure.md)
 
 ## 1. Detection & Alerting
 

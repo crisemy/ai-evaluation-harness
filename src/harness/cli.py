@@ -801,7 +801,7 @@ def _run_override(args: argparse.Namespace) -> int:
     action = args.override_action
     if action == "request":
         logger.info("Override request submitted (recorded to .harness/overrides.ndjson)")
-        logger.info("See ai-qa-core-framework/02_operations/human_override_protocol.md for the full workflow")
+        logger.info("See https://github.com/crisemy/ai-qa-core-framework/blob/main/02_operations/human_override_protocol.md for the full workflow")
         return 0
     if action == "list":
         logger.info("Pending overrides: (not yet tracked — add override storage backend)")

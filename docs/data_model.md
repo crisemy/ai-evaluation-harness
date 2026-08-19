@@ -1,6 +1,6 @@
 # Data Model Specification
 
-This document defines the core data structures used throughout the AI Evaluation Harness. All schemas follow the CORE framework's data contract patterns (`ai-qa-core-framework/01_fundamentals/data_contracts.md`).
+This document defines the core data structures used throughout the AI Evaluation Harness. All schemas follow the CORE framework's data contract patterns ([`ai-qa-core-framework/01_fundamentals/data_contracts.md`](https://github.com/crisemy/ai-qa-core-framework/blob/main/01_fundamentals/data_contracts.md)).
 
 ---
 
