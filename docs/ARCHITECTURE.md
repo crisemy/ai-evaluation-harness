@@ -47,6 +47,19 @@ Components:
 - **`AlertEngine`** — Evaluates threshold-based `AlertRule` definitions (operators: gt/lt/gte/lte/eq) against historical snapshots, producing `AlertResult` objects for triggered rules.
 - **`DashboardGenerator`** — Generates a self-contained HTML dashboard page with summary cards, alert table, metric history table, and trend indicators.
 
+## CI/CD Layer (Phase 7)
+
+Provides GitHub Actions workflows for automated evaluation in CI pipelines, PR comments, artifact publishing, scheduled regression runs, and status badge generation.
+
+Components:
+
+- **`.github/workflows/harness-eval.yml`** — CI workflow with 5 parallel jobs: unit tests, evaluation matrix (eval/rag-eval/agent-eval), prompt regression, red team security, and combined summary report. Runs on push/PR. All jobs use CI metadata envelope (`--ci-env`, `--release-id`, `--execution-id`) and coverage enforcement (`--coverage-min 0.9`).
+- **`.github/workflows/harness-scheduled.yml`** — Scheduled workflow triggered by cron (Monday/Thursday 06:00 UTC) and `workflow_dispatch` with configurable dataset, model, and entry limit. Runs KPI baseline comparison, release report, badge generation, and rollback trigger on failure.
+- **`BadgeGenerator`** (`src/harness/ci.py`) — Generates a shields.io-compatible SVG badge from the latest time series snapshot. Exposed via `harness ci badge --store .harness/timeseries.ndjson -o badge.svg`.
+- **`ReleaseReportGenerator`** (`src/harness/ci.py`) — Aggregates risk level, ASR, coverage, and KPI baseline verdicts into a Go/Conditional-Go/No-Go release decision. Exposed via `harness ci report`.
+- **`BaselineComparator`** (`src/harness/kpi_baseline.py`) — Compares current metrics against historical baselines and produces Green/Yellow/Red verdicts per KPI using CORE-defined thresholds. Exposed via `harness ci kpi`.
+- **PR Comment Reporting** — Uses `actions/github-script@v7` to post a per-job status table as a PR comment after each pipeline run.
+
 ## Governance Layer (Phase 6 — CORE Governance Integration)
 
 Implements the AI QA Core Framework governance methodology: risk classification, failure escalation, prompt regression testing, red team security evaluation, override management, and continuous scheduling.
@@ -91,7 +104,7 @@ src/harness/
 src/harness/
 ├── __init__.py
 ├── __main__.py              # python -m harness support
-├── cli.py                   # CLI entry point (argparse)
+├── cli.py                   # CLI entry point (argparse) — uses create_provider()
 ├── errors.py                # Shared error types
 ├── comparison.py            # ComparisonEngine, ModelSpec, CompareConfig, ComparisonReport
 ├── evaluator.py             # EvaluationEngine, EvalSample, EvaluationConfigInput
@@ -100,7 +113,7 @@ src/harness/
 ├── executor.py              # PromptExecutor, ExecutorConfig
 ├── contracts/               # Data contracts (dataclasses)
 │   ├── dataset.py
-│   ├── execution.py
+│   ├── execution.py         # TokenUsage (cost field), ExecutionRequest, ExecutionResponse
 │   ├── evaluation.py
 │   ├── agent.py              # AgentStep, AgentTrajectory, AgentEvaluationInput
 │   ├── rag.py               # Document, DocumentChunk, RAGEvaluationInput
@@ -110,7 +123,7 @@ src/harness/
 │   └── trace.py
 ├── interfaces/              # Abstract base classes
 │   ├── dataset_loader.py
-│   ├── provider.py
+│   ├── provider.py          # LLMProvider ABC
 │   ├── metric.py
 │   ├── reporter.py
 │   ├── observer.py
@@ -120,23 +133,24 @@ src/harness/
 │   └── json_loader.py       # JSONDatasetLoader
 ├── metrics/                 # Concrete metric implementations
 │   ├── __init__.py
-│   ├── exact_match.py       # ExactMatch — string equality
-│   ├── contains.py          # Contains — substring search
+│   ├── exact_match.py
+│   ├── contains.py
 │   ├── rag/                 # DeepEval-wrapped RAG metrics
 │   │   ├── __init__.py
-│   │   ├── faithfulness.py       # FaithfulnessMetric
-│   │   ├── answer_relevancy.py   # AnswerRelevancyMetric
-│   │   ├── context_precision.py  # ContextualPrecisionMetric
-│   │   └── context_recall.py     # ContextualRecallMetric
+│   │   ├── faithfulness.py
+│   │   ├── answer_relevancy.py
+│   │   ├── context_precision.py
+│   │   └── context_recall.py
 │   └── agent/               # Agent trajectory metrics
 │       ├── __init__.py
-│       ├── step_correctness.py   # StepCorrectness — step-level accuracy
-│       ├── goal_achievement.py   # GoalAchievement — final answer match
-│       ├── tool_selection.py     # ToolSelection — F1 tool usage score
-│       └── trajectory_coherence.py  # TrajectoryCoherence — step quality
+│       ├── step_correctness.py
+│       ├── goal_achievement.py
+│       ├── tool_selection.py
+│       └── trajectory_coherence.py
 ├── providers/               # Concrete LLM provider implementations
-│   ├── __init__.py
+│   ├── __init__.py          # create_provider() factory, PROVIDER_CONFIGS, .env auto-loader
 │   ├── ollama.py            # OllamaProvider — HTTP client for local Ollama
+│   ├── chat_completions.py  # ChatCompletionsProvider — /v1/chat/completions API (Groq, OpenRouter)
 │   └── context.py           # DatasetContextProvider — context from dataset entries
 ├── observers/               # Concrete Observer implementations
 │   ├── __init__.py
@@ -149,6 +163,8 @@ src/harness/
 │   └── dashboard.py         # DashboardGenerator — static HTML dashboard generation
 ├── escalation.py            # EscalationEngine — severity gate map, failure codes (Phase 6)
 ├── prompt_regression.py     # PromptRegistry, PromptRegressionMetric (Phase 6)
+├── ci.py                    # BadgeGenerator + ReleaseReportGenerator — CI/CD helpers (Phase 7)
+├── kpi_baseline.py          # BaselineComparator — KPI comparison & Green/Yellow/Red verdicts (Phase 7)
 ├── scheduler.py             # SchedulerEngine — interval-based continuous eval (Phase 6)
 ├── risk/                    # Risk-based prioritization (Phase 6)
 │   └── __init__.py          # RiskClassifier

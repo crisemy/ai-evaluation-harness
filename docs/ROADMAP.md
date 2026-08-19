@@ -10,8 +10,8 @@
 | Phase 4 | Agent Evaluation | Phase 2 — Execution Setup | ✅ Complete |
 | Phase 5 | Observability & Monitoring | Phase 3 — Monitoring & Operations | ✅ Complete |
 | Phase 6 | CORE Governance Integration | Phase 3 — Monitoring & Operations | ✅ Complete |
-| Phase 7 | CI/CD Integration | Phase 4 — Deployment & Automation | Planned |
-| Phase 8 | Extended Provider Support | Phase 2 — Execution Setup | Planned |
+| Phase 7 | CI/CD Integration | Phase 4 — Deployment & Automation | ✅ Complete |
+| Phase 8 | Extended Provider Support | Phase 2 — Execution Setup | ✅ Complete |
 
 ---
 
@@ -145,29 +145,44 @@ Goal: Automate evaluation runs in CI/CD pipelines and surface results in pull re
 
 | # | Milestone | Description | Status |
 | --- | ----------- | ------------- | -------- |
-| C1 | GitHub Actions Workflow | `harness-eval.yml` workflow that runs `harness eval` on push/PR | Planned |
-| C2 | PR Comment Reporting | Post evaluation summary as a PR comment with pass/fail breakdown | Planned |
-| C3 | Artifact Publishing | Upload reports, dashboards, and time series as build artifacts | Planned |
-| C4 | Scheduled Regression Runs | Daily/weekly cron workflow that builds time series history over time | Planned |
-| C5 | Status Badge | Generate a shields.io-compatible badge showing latest pass rate | Planned |
+| C1 | GitHub Actions Workflow | `harness-eval.yml` — runs eval/rag-eval/agent-eval in parallel with smoke-test limits on push and PR | ✅ Complete |
+| C2 | PR Comment Reporting | Posts evaluation summary as a PR comment via `actions/github-script@v7` with per-job status table | ✅ Complete |
+| C3 | Artifact Publishing | Uploads reports, dashboards, time series, and logs as `actions/upload-artifact@v4` per job | ✅ Complete |
+| C4 | Scheduled Regression Runs | `harness-scheduled.yml` — cron triggers (Mon/Thu 06:00 UTC) + `workflow_dispatch` with configurable dataset/model/limit | ✅ Complete |
+| C5 | Status Badge | `BadgeGenerator` in `src/harness/ci.py` — generates shields.io-compatible SVG badge; `harness ci badge` CLI command | ✅ Complete |
+| C6 | CORE Alignment | CI metadata envelope, KPI baseline comparison, release quality report, ASR gating, coverage enforcement, failure code alignment | ✅ Complete |
 
 ### Phase 7 - Dependencies
 
-- CLI must support non-interactive / headless mode
-- Exit codes must reliably signal pass/fail for CI gating
-- Report output paths must be configurable
+- CLI must support non-interactive / headless mode ✅ (already satisfied)
+- Exit codes must reliably signal pass/fail for CI gating ✅ (0=pass, 1=fail, 2=block)
+- Report output paths must be configurable ✅ (--output/-o on all eval commands)
+
+### Phase 7 - CORE Alignment (C6)
+
+Additional changes to align with the AI QA Core Framework CI/CD specifications:
+
+| Item | Change | CORE Reference |
+|------|--------|----------------|
+| CI Metadata Envelope | `EvaluationConfig` now carries `environment`, `release_id`, `execution_id`, `owner` fields; eval commands accept `--ci-env`, `--release-id`, `--execution-id`, `--owner` | data_contracts.md metadata envelope |
+| KPI Baseline Comparison | `BaselineComparator` in `kpi_baseline.py` — Green/Yellow/Red per KPI using CORE thresholds, `harness ci kpi` | kpi_governance.md thresholds |
+| Release Quality Report | `ReleaseReportGenerator` in `ci.py` — Go/Conditional-Go/No-Go aggregating risk, ASR, coverage, KPI verdicts; `harness ci report` | release_quality_report.md template |
+| ASR Gating | `--asr-threshold` on `harness red-team` — gates CI pipeline when attack success rate exceeds threshold (default 10%) | red_team_suite.md Section 5.4 |
+| Coverage Enforcement | `--coverage-min` on eval/rag-eval/agent-eval — fails if limit drops coverage below minimum | kpi_governance.md Evaluation Coverage KPI |
+| Failure Code Alignment | `CXT_ERR` added for Context Overflow; `CON_ERR` re-mapped for Consistency Failure; code severity table aligned | risk_prioritization_contracts.md Section 5.1 |
+| Rollback in CI | Scheduled workflow includes rollback trigger step on failure, logs last known good version and references rollback_checklist.md | 02_operations/rollback_procedure.md |
 
 ---
 
 ## Phase 8 — Extended Provider Support
 
-Goal: Add OpenAI-compatible providers (Groq, OpenRouter, OpenAI, etc.) for broader model access.
+Goal: Add ChatCompletions API providers (Groq, OpenRouter, etc.) for broader model access.
 
 ### Phase 8 - Milestones
 
 | # | Milestone | Description | Status |
 | --- | ----------- | ------------- | -------- |
-| P1 | OpenAI-Compatible Provider | Support Groq, OpenRouter, and any OpenAI-API provider via a shared client | Planned |
-| P2 | Provider Configuration | API keys, base URLs, and model selections via environment variables and `.env` | Planned |
-| P3 | Cost Tracking | Token-based cost calculation per-provider with configurable pricing | Planned |
-| P4 | Retry & Rate Limiting | Exponential backoff, rate-limit handling, and request timeout configuration | Planned |
+| P1 | ChatCompletions Provider | Shared client for providers using the `/v1/chat/completions` API format (Groq, OpenRouter) | ✅ Complete |
+| P2 | Provider Configuration | API keys, base URLs, and model selections via environment variables and `.env` auto-load | ✅ Complete |
+| P3 | Cost Tracking | Token-based cost calculation per-provider with configurable pricing | ✅ Complete |
+| P4 | Retry & Rate Limiting | Exponential backoff, rate-limit handling, and request timeout configuration | ✅ Complete |
