@@ -213,3 +213,30 @@ Integrate the AI QA Core Framework governance methodology across six workstreams
 - CLI now supports 6 new subcommands: `prompt-regress`, `red-team`, `override`, `scheduler`
 - Existing eval commands accept 3 new optional flags: `--risk`, `--risk-threshold`, `--gate`
 - `docs/rollback_checklist.md` created for operational procedures
+
+---
+
+## ADR-010: CORE Framework — External Reference via GitHub
+
+- **Date:** 2026-08-19
+- **Status:** Accepted
+
+### Context
+
+The AI QA Core Framework (`github.com/crisemy/ai-qa-core-framework`) is the governing methodology for this project and is shared across other projects. Its content is `03_personal_tooling` material (rules, skills, templates, methodology) designed for cross-project use. The harness previously tracked the framework as an orphaned gitlink (index entry without `.gitmodules`), and documentation referenced local paths like `ai-qa-core-framework/01_fundamentals/data_contracts.md` that did not resolve in this repository.
+
+### Decision
+
+Keep the CORE framework in its own GitHub repository as the single source of truth. Do not vendor or submodule it into this project. All documentation and CLI references to the framework now point to `https://github.com/crisemy/ai-qa-core-framework` URLs, and the orphaned gitlink was removed from the index.
+
+### Rationale
+
+- The framework governs multiple projects; vendoring it into a single project duplicates source-of-truth content and risks drift
+- Submodules add contributor and CI friction without benefit here, since the harness only references methodology, not code
+- Link-based references keep docs resolvable while preserving the framework as a standalone artifact
+
+### Consequences
+
+- `ai-qa-core-framework` no longer appears in the git index (`.gitignore` entry remains)
+- Documentation in `README.md`, `CONTEXT.md`, `docs/` now links to GitHub URLs
+- `src/harness/cli.py` override workflow hint points to the GitHub URL

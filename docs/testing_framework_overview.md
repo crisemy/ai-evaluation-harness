@@ -1,6 +1,6 @@
 # Testing Framework Overview
 
-This document describes the testing methodology applied to the AI Evaluation Harness itself. It follows the AI QA Core Framework's project methodology (`ai-qa-core-framework/00_project_methodology.md`) and uses its phases as the basis for testing phases.
+This document describes the testing methodology applied to the AI Evaluation Harness itself. It follows the AI QA Core Framework's project methodology ([`00_project_methodology.md`](https://github.com/crisemy/ai-qa-core-framework/blob/main/00_project_methodology.md)) and uses its phases as the basis for testing phases.
 
 ---
 
@@ -28,9 +28,9 @@ Define the testing strategy, identify risks, and establish quality contracts bef
 
 | Artifact | CORE Template | Purpose |
 | ---------- | --------------- | --------- |
-| Risk Model Card | `ai-qa-core-framework/03_personal_tooling/templates/risk_model_card.md` | Identify testing risks (provider reliability, metric correctness) |
+| Risk Model Card | [`03_personal_tooling/templates/risk_model_card.md`](https://github.com/crisemy/ai-qa-core-framework/blob/main/03_personal_tooling/templates/risk_model_card.md) | Identify testing risks (provider reliability, metric correctness) |
 | Test Strategy | This document | Define scope, approach, resources |
-| Quality KPIs | `ai-qa-core-framework/01_fundamentals/kpi_governance.md` | Define pass thresholds, coverage targets |
+| Quality KPIs | [`01_fundamentals/kpi_governance.md`](https://github.com/crisemy/ai-qa-core-framework/blob/main/01_fundamentals/kpi_governance.md) | Define pass thresholds, coverage targets |
 
 ### Key Risks
 
@@ -198,9 +198,9 @@ These principles extend the CORE framework's evaluation guidelines for harness t
 
 | CORE Resource | Usage in Testing |
 | --------------- | ------------------ |
-| `ai-qa-core-framework/01_fundamentals/data_contracts.md` | Dataset schema validation tests |
-| `ai-qa-core-framework/01_fundamentals/kpi_governance.md` | Metric threshold and KPI definitions |
-| `ai-qa-core-framework/01_fundamentals/risk_prioritization_contracts.md` | Testing risk classification |
-| `ai-qa-core-framework/03_personal_tooling/workflows/ci_pipeline_workflow.md` | CI integration for regression tests |
-| `ai-qa-core-framework/03_personal_tooling/workflows/regression_workflow.md` | Regression test workflow |
-| `ai-qa-core-framework/03_personal_tooling/templates/risk_model_card.md` | Testing risk documentation |
+| [`01_fundamentals/data_contracts.md`](https://github.com/crisemy/ai-qa-core-framework/blob/main/01_fundamentals/data_contracts.md) | Dataset schema validation tests |
+| [`01_fundamentals/kpi_governance.md`](https://github.com/crisemy/ai-qa-core-framework/blob/main/01_fundamentals/kpi_governance.md) | Metric threshold and KPI definitions |
+| [`01_fundamentals/risk_prioritization_contracts.md`](https://github.com/crisemy/ai-qa-core-framework/blob/main/01_fundamentals/risk_prioritization_contracts.md) | Testing risk classification |
+| [`03_personal_tooling/workflows/ci_pipeline_workflow.md`](https://github.com/crisemy/ai-qa-core-framework/blob/main/03_personal_tooling/workflows/ci_pipeline_workflow.md) | CI integration for regression tests |
+| [`03_personal_tooling/workflows/regression_workflow.md`](https://github.com/crisemy/ai-qa-core-framework/blob/main/03_personal_tooling/workflows/regression_workflow.md) | Regression test workflow |
+| [`03_personal_tooling/templates/risk_model_card.md`](https://github.com/crisemy/ai-qa-core-framework/blob/main/03_personal_tooling/templates/risk_model_card.md) | Testing risk documentation |

@@ -1,6 +1,6 @@
 # Provider Interface Specification
 
-This document defines the abstract contract that all LLM providers must implement. Following the CORE framework's data contract patterns (`ai-qa-core-framework/01_fundamentals/data_contracts.md`).
+This document defines the abstract contract that all LLM providers must implement. Following the CORE framework's data contract patterns ([`ai-qa-core-framework/01_fundamentals/data_contracts.md`](https://github.com/crisemy/ai-qa-core-framework/blob/main/01_fundamentals/data_contracts.md)).
 
 ---
 
