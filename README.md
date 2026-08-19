@@ -66,7 +66,7 @@ AI Evaluation Harness aims to provide:
 
 ## Current Status
 
-Project Stage: **Phase 6 Complete** — CORE Governance Integration
+Project Stage: **Phase 7 Complete** — CI/CD Integration
 
 ### MVP (Prompt Evaluation)
 
@@ -128,14 +128,24 @@ Project Stage: **Phase 6 Complete** — CORE Governance Integration
 | G5 | Operations Tooling (`harness override` stubs, `docs/rollback_checklist.md`) | ✅ Complete |
 | G6 | Continuous Scheduling (`SchedulerEngine`, interval-based auto-eval, `harness scheduler`) | ✅ Complete |
 
+### Phase 7 — CI/CD Integration
+
+| # | Milestone | Status |
+| --- | ----------- | -------- |
+| C1 | GitHub Actions Workflow (`harness-eval.yml`) — runs eval/rag-eval/agent-eval on push and PR | ✅ Complete |
+| C2 | PR Comment Reporting — posts evaluation summary as a PR comment via `actions/github-script` | ✅ Complete |
+| C3 | Artifact Publishing — uploads reports, dashboards, and time series as build artifacts | ✅ Complete |
+| C4 | Scheduled Regression Runs — cron workflow (Mon/Thu) with `workflow_dispatch` support | ✅ Complete |
+| C5 | Status Badge (`BadgeGenerator`, `harness ci badge`) — generates shields.io-compatible SVG badge | ✅ Complete |
+| C6 | CORE Alignment — CI metadata envelope, KPI baseline comparison (`harness ci kpi`), release report (`harness ci report`), CON_ERR/CXT_ERR fix, ASR gating, coverage enforcement | ✅ Complete |
+
 The full evaluation pipeline works end-to-end: **load dataset → execute prompts → evaluate metrics → generate report**.
 
-### Upcoming Phases
+### Current Phase
 
 | Phase | Focus | Status |
 | ------- | ------- | -------- |
-| Phase 7 | CI/CD Integration — GitHub Actions workflows, PR comments, artifact publishing | Planned |
-| Phase 8 | Extended Provider Support — Groq, OpenRouter, OpenAI, cost tracking | Planned |
+| Phase 8 | Extended Provider Support — Groq, OpenRouter, cost tracking, retry/rate-limitting | ✅ Complete |
 
 ## Target Audience
 
@@ -172,6 +182,8 @@ The full evaluation pipeline works end-to-end: **load dataset → execute prompt
 | `docs/data_model.md` | Schemas and data contracts |
 | `docs/rag_evaluation_strategy.md` | RAG evaluation strategy (Phase 2) |
 | `docs/rollback_checklist.md` | Operational rollback procedure (Phase 6) |
+| `.github/workflows/harness-eval.yml` | CI workflow — runs on push/PR (Phase 7) |
+| `.github/workflows/harness-scheduled.yml` | Scheduled regression runs — cron + manual dispatch (Phase 7) |
 
 ## Relationship to AI QA Core Framework
 
@@ -219,6 +231,8 @@ src/harness/
 ├── executor.py           # PromptExecutor
 ├── escalation.py         # EscalationEngine — severity gate map, failure codes
 ├── prompt_regression.py  # PromptRegistry, PromptRegressionMetric
+├── ci.py                 # BadgeGenerator + ReleaseReportGenerator — CI/CD (Phase 7)
+├── kpi_baseline.py       # BaselineComparator — KPI comparison & Green/Yellow/Red verdicts (Phase 7)
 ├── scheduler.py          # SchedulerEngine — interval-based continuous eval
 ├── contracts/            # Data contracts (dataclasses)
 │   ├── dataset.py        # Dataset, DatasetEntry, DatasetMetadata, Difficulty
@@ -326,9 +340,25 @@ harness monitor dashboard -o dashboard.html
 start dashboard.html
 ```
 
+### CI/CD Commands (Phase 7)
+
+```powershell
+# Generate a shields.io-compatible status badge from the latest metric snapshot
+harness ci badge --store .harness/timeseries.ndjson --label "pass rate" -o badge.svg
+
+# Compare current metrics against baseline and produce Green/Yellow/Red verdict
+harness ci kpi --store .harness/timeseries.ndjson -o kpi-report.json
+
+# Generate a release quality report (Go / Conditional Go / No-Go)
+harness ci report --store .harness/timeseries.ndjson --risk-level high --asr 5.0 -o release-report.json
+```
+
 ### CORE Governance Commands (Phase 6)
 
 ```powershell
+# CI-aware evaluation (metadata envelope + coverage enforcement)
+harness eval -d datasets/qa_kaggle.json -m phi3 --limit 5 --ci-env ci --release-id PR-42 --coverage-min 0.9
+
 # Risk-based evaluation (classify change, set risk tolerance)
 harness eval -d datasets/qa_kaggle.json -m phi3 --limit 5 --risk major --risk-threshold 0.7
 
@@ -342,8 +372,8 @@ harness agent-eval -d datasets/agent_dataset.json -m phi3 --metrics step_correct
 # Prompt regression testing (compare against registered baseline)
 harness prompt-regress -d datasets/qa_kaggle.json -m phi3 --limit 10
 
-# Red team security evaluation (3 default LLM attack tests)
-harness red-team -d datasets/qa_kaggle.json -m phi3 --limit 5
+# Red team security evaluation (3 default LLM attack tests, with ASR gating)
+harness red-team -d datasets/qa_kaggle.json -m phi3 --limit 5 --asr-threshold 10.0
 
 # Override management (stubs)
 harness override request --change-type major --reason "Refactor evaluator"
@@ -371,6 +401,9 @@ harness monitor status
 
 # 4. Generate dashboard
 harness monitor dashboard -o dashboard.html
+
+# 5. Generate status badge for CI
+harness ci badge -o badge.svg
 ```
 
 ## Running Tests
