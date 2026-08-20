@@ -148,7 +148,7 @@ src/harness/
 │       ├── tool_selection.py
 │       └── trajectory_coherence.py
 ├── providers/               # Concrete LLM provider implementations
-│   ├── __init__.py          # create_provider() factory, PROVIDER_CONFIGS, .env auto-loader
+│   ├── __init__.py          # create_provider() factory, PROVIDER_CONFIGS, get_default_model(), .env auto-loader
 │   ├── ollama.py            # OllamaProvider — HTTP client for local Ollama
 │   ├── chat_completions.py  # ChatCompletionsProvider — /v1/chat/completions API (Groq, OpenRouter)
 │   └── context.py           # DatasetContextProvider — context from dataset entries

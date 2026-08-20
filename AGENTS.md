@@ -16,8 +16,9 @@ Read these files in order at session start for project context:
 .venv\Scripts\Activate.ps1      # activate venv
 pytest tests/ -v                 # run all tests (155 pass, 7 pre-existing failures)
 harness eval -d datasets/qa_kaggle.json -m phi3 --limit 5 --risk major --gate warning   # risk-gated eval (Ollama)
-harness eval -d datasets/qa_kaggle.json -p groq -m llama-3.3-70b-versatile --limit 5    # eval via Groq
+harness eval -d datasets/qa_kaggle.json -p groq -m openai/gpt-oss-120b --limit 5            # eval via Groq
 harness eval -d datasets/qa_kaggle.json -p openrouter -m openai/gpt-4o-mini --limit 5   # eval via OpenRouter
+harness eval -d datasets/qa_kaggle.json -p openrouter --limit 5                         # eval via OpenRouter (free default: nvidia/nemotron-3-ultra-550b-a55b:free)
 harness prompt-regress -d datasets/qa_kaggle.json -m phi3 --limit 10   # prompt regression
 harness red-team -d datasets/qa_kaggle.json -m phi3 --limit 5           # red team security
 harness scheduler list            # list scheduled evaluations
@@ -35,7 +36,7 @@ harness ci report -o release-report.json      # release quality report (Go/Condi
 - **`harness.cli:main`** — entrypoint (registered in `pyproject.toml` scripts; also `python -m harness`)
 - **Agents** use `create_autospec` from `unittest.mock` for isolated testing
 - `.harness/`, `dashboard.html`, `report.json`, `*.ndjson`, `.env` are gitignored run artifacts
-- **Provider factory**: `providers/__init__.py` — `create_provider()` dispatches to `OllamaProvider` or `ChatCompletionsProvider` based on name
+- **Provider factory**: `providers/__init__.py` — `create_provider()` dispatches to `OllamaProvider` or `ChatCompletionsProvider` based on name; `get_default_model()` resolves per-provider default models (`ollama`→`phi3`, `groq`→`openai/gpt-oss-120b`, `openrouter`→`nvidia/nemotron-3-ultra-550b-a55b:free`). CLI `-m` falls back to the provider default when omitted.
 - **Cloud providers** (Phase 8): `providers/chat_completions.py` — `ChatCompletionsProvider` supports Groq, OpenRouter, and any `/v1/chat/completions` API. API keys via `.env` auto-load
 - **CORE governance** modules: `risk/`, `red_team/`, `escalation.py`, `prompt_regression.py`, `scheduler.py`
 - **CI/CD** workflows in `.github/workflows/`: `harness-eval.yml` (push/PR), `harness-scheduled.yml` (cron)

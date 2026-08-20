@@ -32,7 +32,7 @@ from harness.metrics.rag import Faithfulness, AnswerRelevancy, ContextPrecision,
 from harness.metrics.agent import StepCorrectness, GoalAchievement, ToolSelection, TrajectoryCoherence
 from harness.observability import AlertEngine, AlertRule, DashboardGenerator, TimeSeriesStore
 from harness.observers import TraceObserver
-from harness.providers import create_provider
+from harness.providers import create_provider, get_default_model
 from harness.providers.context import DatasetContextProvider
 from harness.reporters import JSONReporter
 
@@ -71,7 +71,8 @@ def build_parser() -> argparse.ArgumentParser:
     eval_ = sub.add_parser("eval", help="Run a standard evaluation")
     eval_.add_argument("--dataset", "-d", required=True, help="Path to dataset file")
     eval_.add_argument("--provider", "-p", default="ollama", help="Provider name")
-    eval_.add_argument("--model", "-m", default="phi3", help="Model name")
+    eval_.add_argument("--model", "-m", default=None,
+                       help="Model name (default: provider's default model)")
     eval_.add_argument(
         "--metrics", nargs="+", default=["exact_match", "contains"], help="Metrics to apply"
     )
@@ -93,7 +94,8 @@ def build_parser() -> argparse.ArgumentParser:
     rag_ = sub.add_parser("rag-eval", help="Run a RAG evaluation with context documents")
     rag_.add_argument("--dataset", "-d", required=True, help="Path to RAG dataset file")
     rag_.add_argument("--provider", "-p", default="ollama", help="Provider name")
-    rag_.add_argument("--model", "-m", default="phi3", help="Model name")
+    rag_.add_argument("--model", "-m", default=None,
+                      help="Model name (default: provider's default model)")
     rag_.add_argument(
         "--metrics", nargs="+", default=["faithfulness", "answer_relevancy", "context_precision", "context_recall"],
         help="RAG metrics to apply",
@@ -110,7 +112,8 @@ def build_parser() -> argparse.ArgumentParser:
     agent_ = sub.add_parser("agent-eval", help="Run an agent trajectory evaluation")
     agent_.add_argument("--dataset", "-d", required=True, help="Path to agent dataset file")
     agent_.add_argument("--provider", "-p", default="ollama", help="Provider name")
-    agent_.add_argument("--model", "-m", default="phi3", help="Model name")
+    agent_.add_argument("--model", "-m", default=None,
+                        help="Model name (default: provider's default model)")
     agent_.add_argument(
         "--metrics", nargs="+",
         default=["step_correctness", "goal_achievement", "tool_selection", "trajectory_coherence"],
@@ -144,7 +147,8 @@ def build_parser() -> argparse.ArgumentParser:
     pr_ = sub.add_parser("prompt-regress", help="Run prompt regression testing")
     pr_.add_argument("--registry", required=True, help="Path to prompt registry JSON file")
     pr_.add_argument("--provider", "-p", default="ollama", help="Provider name")
-    pr_.add_argument("--model", "-m", default="phi3", help="Model name")
+    pr_.add_argument("--model", "-m", default=None,
+                     help="Model name (default: provider's default model)")
     pr_.add_argument("--output", "-o", default="prompt_regression_report.json", help="Output report path")
     pr_.add_argument("--temperature", type=float, default=0.1, help="Temperature")
     pr_.add_argument("--max-tokens", type=int, default=256, help="Max tokens per response")
@@ -152,7 +156,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     rt_ = sub.add_parser("red-team", help="Run red team security evaluation")
     rt_.add_argument("--provider", "-p", default="ollama", help="Provider name")
-    rt_.add_argument("--model", "-m", default="phi3", help="Model name")
+    rt_.add_argument("--model", "-m", default=None,
+                     help="Model name (default: provider's default model)")
     rt_.add_argument("--test-cases", help="Path to custom red team test cases JSON file")
     rt_.add_argument("--output", "-o", default="red_team_report.json", help="Output report path")
     rt_.add_argument("--temperature", type=float, default=0.1, help="Temperature")
@@ -175,7 +180,8 @@ def build_parser() -> argparse.ArgumentParser:
     add_sched.add_argument("--name", required=True, help="Schedule name")
     add_sched.add_argument("--dataset", "-d", required=True, help="Path to dataset file")
     add_sched.add_argument("--provider", "-p", default="ollama", help="Provider name")
-    add_sched.add_argument("--model", "-m", default="phi3", help="Model name")
+    add_sched.add_argument("--model", "-m", default=None,
+                           help="Model name (default: provider's default model)")
     add_sched.add_argument("--metrics", nargs="+", default=["exact_match", "contains"], help="Metrics")
     add_sched.add_argument("--interval", type=int, default=3600, help="Interval in seconds between runs")
     add_sched.add_argument("--limit", type=int, default=5, help="Entry limit per run")
@@ -230,6 +236,9 @@ def main(argv: list[str] | None = None) -> int:
         level=logging.DEBUG if getattr(args, 'verbose', False) else logging.INFO,
         format="%(levelname)s | %(message)s",
     )
+
+    if hasattr(args, "model") and not args.model and hasattr(args, "provider"):
+        args.model = get_default_model(args.provider)
 
     if args.command == "eval":
         return _run_eval(args)

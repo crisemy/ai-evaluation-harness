@@ -145,7 +145,7 @@ The full evaluation pipeline works end-to-end: **load dataset → execute prompt
 
 | Phase | Focus | Status |
 | ------- | ------- | -------- |
-| Phase 8 | Extended Provider Support — Groq, OpenRouter, cost tracking, retry/rate-limitting | ✅ Complete |
+| Phase 8 | Extended Provider Support — Groq, OpenRouter (free `nvidia/nemotron-3-ultra-550b-a55b:free` default), cost tracking, retry/rate-limiting | ✅ Complete |
 
 ## Target Audience
 
@@ -307,7 +307,7 @@ g. Use `requirements.txt` for pinned dependencies (add as you go)
 ### Evaluation Commands
 
 ```powershell
-# Standard evaluation (1456 QA entries, runs against phi3)
+# Standard evaluation (1456 QA entries, runs against phi3 — Ollama default model)
 harness eval -d datasets/qa_kaggle.json -m phi3 --metrics exact_match contains --limit 5
 
 # RAG evaluation (requires a dataset with context_documents in metadata)
@@ -320,6 +320,8 @@ harness agent-eval -d datasets/agent_dataset.json -m phi3 --metrics step_correct
 harness compare -d datasets/qa_kaggle.json --models phi3 llama3.2 --metrics exact_match contains --limit 5
 ```
 
+> Each provider has a default model when `-m` is omitted: `ollama` → `phi3`, `groq` → `openai/gpt-oss-120b`, `openrouter` → `nvidia/nemotron-3-ultra-550b-a55b:free` (a free OpenRouter model).
+>
 > Use `--limit 5` for quick smoke tests. Omit it to run against all entries.
 
 ### Observability Commands (Phase 5)

@@ -420,3 +420,29 @@ Keep the CORE framework in its own GitHub repository as the single source of tru
 - `ai-qa-core-framework` no longer appears in the git index (`.gitignore` entry remains)
 - Documentation in `README.md`, `CONTEXT.md`, `docs/` now links to GitHub URLs
 - `src/harness/cli.py` override workflow hint points to the GitHub URL
+
+## ADR-012: Free OpenRouter Model as Provider Default
+
+- **Date:** 2026-08-20
+- **Status:** Accepted
+
+### Context
+
+OpenRouter is already wired as a provider via `ChatCompletionsProvider`. The default model was `openai/gpt-4o-mini` (paid), but the harness also supports free `:free` models on OpenRouter. The QA dataset (`datasets/qa_kaggle.json`) evaluation workload benefits from a zero-cost baseline that still delivers long-context, high-quality responses.
+
+### Decision
+
+Add a per-provider default model to `PROVIDER_CONFIGS` and expose it through a `get_default_model()` helper. The OpenRouter default becomes the free model `nvidia/nemotron-3-ultra-550b-a55b:free`; Groq defaults to `openai/gpt-oss-120b` (replacing the retired `llama-3.3-70b-versatile`, which returns HTTP 404 from Groq's API) and Ollama to `phi3`. The CLI `--model` flag now falls back to the provider default when omitted, and OpenRouter `pricing` is set to `0.0` to reflect free-model usage.
+
+### Rationale
+
+- Free inference provides a repeatable, zero-cost baseline for CI and scheduled evaluations
+- Centralizing defaults removes the need to remember a provider-specific model ID for every command
+- Falling back to a provider default (rather than hardcoding `phi3`) prevents accidental requests to models that a provider does not host (e.g., `phi3` on OpenRouter)
+
+### Consequences
+
+- `harness eval -d datasets/qa_kaggle.json -p openrouter` now runs the free `nvidia/nemotron-3-ultra-550b-a55b:free` model without `-m`
+- Cost tracking for OpenRouter reports `$0` until `pricing` is updated for a paid model
+- `--model` remains explicit and overrides the provider default when supplied
+- Free OpenRouter models carry rate limits (≈20 req/min, ≈50/day until a $10 lifetime top-up) and may log prompts for training — suited to dev/CI, not production data

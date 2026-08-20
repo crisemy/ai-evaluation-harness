@@ -28,10 +28,15 @@ def _load_dotenv(path: str = ".env") -> None:
 _load_dotenv()
 
 PROVIDER_CONFIGS: dict[str, dict] = {
+    "ollama": {
+        "provider_name": "ollama",
+        "default_model": "phi3",
+    },
     "groq": {
         "base_url": "https://api.groq.com/openai/v1",
         "api_key_env": "GROQ_API_KEY",
         "provider_name": "groq",
+        "default_model": "openai/gpt-oss-120b",
         "pricing": {"input_price_per_1m": 0.59, "output_price_per_1m": 0.79},
         "max_retries": 3,
     },
@@ -39,14 +44,20 @@ PROVIDER_CONFIGS: dict[str, dict] = {
         "base_url": "https://openrouter.ai/api/v1",
         "api_key_env": "OPENROUTER_API_KEY",
         "provider_name": "openrouter",
+        "default_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
         "extra_headers": {
             "HTTP-Referer": "https://github.com/anomalyco/ai-evaluation-harness",
             "X-Title": "AI Evaluation Harness",
         },
-        "pricing": {"input_price_per_1m": 0.50, "output_price_per_1m": 1.50},
+        "pricing": {"input_price_per_1m": 0.0, "output_price_per_1m": 0.0},
         "max_retries": 3,
     },
 }
+
+
+def get_default_model(name: str = "ollama") -> str:
+    config = PROVIDER_CONFIGS.get(name, {})
+    return config.get("default_model", "phi3")
 
 
 def create_provider(name: str = "ollama") -> OllamaProvider | ChatCompletionsProvider:
@@ -55,7 +66,7 @@ def create_provider(name: str = "ollama") -> OllamaProvider | ChatCompletionsPro
 
     config = PROVIDER_CONFIGS.get(name)
     if config is None:
-        supported = ", ".join(["ollama"] + list(PROVIDER_CONFIGS))
+        supported = ", ".join(["ollama"] + [k for k in PROVIDER_CONFIGS if k != "ollama"])
         raise ValueError(f"Unknown provider '{name}'. Supported: {supported}")
 
     api_key = os.environ.get(config["api_key_env"])
